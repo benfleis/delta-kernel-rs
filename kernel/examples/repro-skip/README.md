@@ -9,12 +9,16 @@ base commit.
 ## Run it
 
 ```sh
-# 1. Generate the table (needs duckdb + deltalake + pyarrow)
-python3 -m venv .venv && source .venv/bin/activate
-pip install duckdb deltalake pyarrow
+cd /opt/workspace/src/d/delta-kernel-rs
+git checkout repro/bool-skip-regression-2575
+
+# 1. generate the test table (needs duckdb + deltalake + pyarrow)
+cd kernel/examples/repro-skip
+python3 -m venv .venv && source .venv/bin/activate && pip install duckdb deltalake pyarrow
 python3 gen_bool_table.py /tmp/repro_table_bool
 
-# 2. Run the repro against this checkout's kernel
+# 2. run the repro
+cd /opt/workspace/src/d/delta-kernel-rs
 cargo run -p repro-skip --release -- file:///tmp/repro_table_bool/delta_lake
 ```
 
