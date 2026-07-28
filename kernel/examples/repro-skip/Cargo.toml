@@ -1,0 +1,15 @@
+[package]
+name = "repro-skip"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+delta_kernel = { path = "../../../kernel", features = [
+  "default-engine-base",
+  "internal-api",
+] }
+delta_kernel_default_engine = { path = "../../../default-engine", features = ["rustls"] }
+
+[package.metadata.release]
+release = false
