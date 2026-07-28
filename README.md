@@ -1,3 +1,28 @@
+> [!NOTE]
+> **This branch (`repro/bool-skip-regression-2575`) is a throwaway demo branch, not meant to be
+> merged.** It exists solely to reproduce a boolean-column stats-skipping regression: a file
+> whose `value1` min/max stats are both `true` should be pruned by the predicate
+> `value1 = false`, but isn't. First confirmed broken at commit
+> `e34df52ce6731622d2d4c33302d0d348b3efd882` ("fix: drop predicate refs to non-stats columns
+> during rewrite", #2575); still present as of this branch's base commit.
+>
+> ```sh
+> # 1. generate the test table (needs deltalake + pyarrow -- no duckdb involved anywhere)
+> cd kernel/examples/repro-skip
+> python3 -m venv .venv && source .venv/bin/activate && pip install deltalake pyarrow
+> python3 gen_bool_table.py /tmp/repro_table_bool
+>
+> # 2. run the repro
+> cd ../../..
+> cargo run -p repro-skip --release -- file:///tmp/repro_table_bool/delta_lake
+> ```
+>
+> Expected (correct, e.g. v0.21.0 / before #2575): `Total files visited: 1` (only `part=false`
+> — `part=true`'s stats are `min=true, max=true`, unsatisfiable for `value1 = false`).
+> Actual (broken, from #2575 onward): `Total files visited: 2` — both files visited, no pruning,
+> despite `physical_predicate` showing the predicate was correctly constructed and pushed into
+> the scan. See `kernel/examples/repro-skip/README.md` for more detail.
+
 # Delta Kernel (rust) &emsp; [![build-status]][actions] [![latest-version]][crates.io] [![docs]][docs.rs] ![Crates.io MSRV](https://img.shields.io/crates/msrv/delta_kernel)
 
 [build-status]: https://img.shields.io/github/actions/workflow/status/delta-io/delta-kernel-rs/build.yml?branch=main
