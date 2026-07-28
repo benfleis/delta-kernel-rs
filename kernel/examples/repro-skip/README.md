@@ -12,9 +12,9 @@ base commit.
 cd /opt/workspace/src/d/delta-kernel-rs
 git checkout repro/bool-skip-regression-2575
 
-# 1. generate the test table (needs duckdb + deltalake + pyarrow)
+# 1. generate the test table (needs deltalake + pyarrow -- no duckdb involved anywhere)
 cd kernel/examples/repro-skip
-python3 -m venv .venv && source .venv/bin/activate && pip install duckdb deltalake pyarrow
+python3 -m venv .venv && source .venv/bin/activate && pip install deltalake pyarrow
 python3 gen_bool_table.py /tmp/repro_table_bool
 
 # 2. run the repro
